@@ -408,17 +408,29 @@ echo -e "\n${C_BLUE}>>> [5/8] Configuring Touch UI & Android Integration...${C_R
 run_as_user "mkdir -p ~/Desktop ~/.config/autostart"
 
 echo "--> Creating Android Magic Folders..."
-run_as_user "ln -sf /sdcard/Download ~/Desktop/Android_Downloads || true"
-run_as_user "ln -sf /sdcard/DCIM ~/Desktop/Android_Photos || true"
-run_as_user "ln -sf /sdcard/Documents ~/Desktop/Android_Documents || true"
-run_as_user "ln -sf /sdcard ~/Desktop/Android_Root || true"
+run_as_user "rm -f ~/Desktop/Android_Downloads ~/Desktop/Android_Photos ~/Desktop/Android_Documents ~/Desktop/Android_Root"
+run_as_user "ln -sf /sdcard/Download ~/Desktop/Downloads || true"
+run_as_user "ln -sf /sdcard/DCIM ~/Desktop/Photos || true"
+run_as_user "ln -sf /sdcard/Documents ~/Desktop/Documents || true"
+run_as_user "ln -sf /sdcard ~/Desktop/Android || true"
 
 if [ "$DE_CHOICE" == "1" ]; then
+    run_as_user "mkdir -p ~/.config/xfce4/xfconf/xfce-perchannel-xml"
+    cat << 'EOF' | run_as_user "cat > ~/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml"
+<?xml version="1.1" encoding="UTF-8"?>
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="theme" type="string" value="Default-xhdpi"/>
+    <property name="vblank_mode" type="string" value="off"/>
+    <property name="use_compositing" type="bool" value="false"/>
+  </property>
+</channel>
+EOF
     cat << 'EOF' | run_as_user "cat > ~/.config/autostart/theme.desktop"
 [Desktop Entry]
 Type=Application
 Name=Apply Theme
-Exec=sh -c 'xfconf-query -c xsettings -p /Net/ThemeName -s "Arc" --create -t string; xfconf-query -c xsettings -p /Net/IconThemeName -s "elementary-xfce" --create -t string; xfconf-query -c xfwm4 -p /general/theme -s "Arc" --create -t string'
+Exec=sh -c 'sleep 2; xfconf-query -c xsettings -p /Net/ThemeName -s "Arc-Lighter" --create -t string; xfconf-query -c xsettings -p /Net/IconThemeName -s "elementary-xfce" --create -t string; xfconf-query -c xfwm4 -p /general/theme -s "Default-xhdpi" --create -t string; xfconf-query -c xfwm4 -p /general/vblank_mode -s "off" --create -t string; xfconf-query -c xfwm4 -p /general/use_compositing -s false --create -t bool; xfconf-query -c xfce4-panel -p /panels/dark-mode -s false --create -t bool'
 Hidden=false
 NoDisplay=false
 X-GNOME-Autostart-enabled=true
@@ -426,14 +438,14 @@ EOF
 fi
 
 if [ "$TOUCH_CHOICE" == "1" ]; then
-    echo "--> Applying Tablet UI Scaling (DPI 144) & Virtual Keyboard..."
-    run_as_user "printf 'Xft.dpi: 144\n' > ~/.Xresources"
+    echo "--> Applying Tablet 2x HiDPI Scaling..."
+    run_as_user "printf 'Xft.dpi: 192\n' > ~/.Xresources"
     if [ "$DE_CHOICE" == "1" ]; then
         cat << 'EOF' | run_as_user "cat > ~/.config/autostart/touchui.desktop"
 [Desktop Entry]
 Type=Application
 Name=Touch UI
-Exec=sh -c 'xfconf-query -c xsettings -p /Xft/DPI -s 144 --create -t int; onboard &'
+Exec=sh -c 'sleep 2; xfconf-query -c xsettings -p /Gdk/WindowScalingFactor -s 2 --create -t int; xfconf-query -c xsettings -p /Xft/DPI -s 104 --create -t int; xfconf-query -c xfce4-desktop -p /desktop-icons/icon-size -s 52 --create -t uint; xfconf-query -c xfce4-panel -p /panels/panel-1/size -s 28 --create -t uint; xfconf-query -c xfce4-panel -p /panels/panel-2/size -s 40 --create -t uint'
 Hidden=false
 NoDisplay=false
 X-GNOME-Autostart-enabled=true
@@ -443,7 +455,7 @@ EOF
 [Desktop Entry]
 Type=Application
 Name=Touch UI
-Exec=sh -c 'xrdb -merge "$HOME/.Xresources" 2>/dev/null || true; onboard &'
+Exec=sh -c 'xrdb -merge "$HOME/.Xresources" 2>/dev/null || true'
 Hidden=false
 NoDisplay=false
 X-GNOME-Autostart-enabled=true
@@ -546,7 +558,7 @@ EOF
     proot-distro login debian --shared-tmp -- /bin/bash -s << 'DESKEOF_WRAP'
 ICON_PATH="/opt/antigravity/resources/app/resources/linux/code.png"
 if [ ! -f "$ICON_PATH" ]; then
-    FOUND_ICON=$(find /opt/antigravity -maxdepth 5 -type f \( -name "antigravity.png" -o -name "code.png" -o -name "*.png" \) | head -n 1 || true)
+    FOUND_ICON=$(find /opt/antigravity -maxdepth 5 -type f \( -name "antigravity.png" -o -name "code.png" -o -name "icon.ico" -o -name "*.png" \) | head -n 1 || true)
     if [ -n "$FOUND_ICON" ]; then
         ICON_PATH="$FOUND_ICON"
     else
@@ -557,8 +569,8 @@ cat << DESKEOF > /usr/share/applications/antigravity.desktop
 [Desktop Entry]
 Version=1.0
 Type=Application
-Name=Google Antigravity 2.0
-Comment=AI-First Agent Development Platform & Canvas
+Name=Antigravity
+Comment=Google Antigravity 2.0 AI Agent Platform & Canvas
 Exec=/usr/local/bin/antigravity %F
 Icon=$ICON_PATH
 Categories=Development;IDE;
@@ -848,19 +860,31 @@ run_in_debian "chmod +x /usr/local/bin/restore-home"
 
 cat << 'EOF' | run_in_debian "cat > /usr/local/bin/toggle-display-mode"
 #!/bin/bash
-CUR_DPI=$(xfconf-query -c xsettings -p /Xft/DPI 2>/dev/null || grep -oE '[0-9]+' "$HOME/.Xresources" 2>/dev/null | head -n 1 || echo "96")
-if [ "${CUR_DPI:-96}" -ge 120 ] 2>/dev/null; then
+CUR_SCALE=$(xfconf-query -c xsettings -p /Gdk/WindowScalingFactor 2>/dev/null || echo "")
+if [ -z "$CUR_SCALE" ]; then
+    CUR_DPI=$(grep -oE '[0-9]+' "$HOME/.Xresources" 2>/dev/null | head -n 1 || echo "96")
+    [ "${CUR_DPI:-96}" -ge 140 ] 2>/dev/null && CUR_SCALE=2 || CUR_SCALE=1
+fi
+if [ "${CUR_SCALE:-1}" -ge 2 ] 2>/dev/null; then
+    NEW_SCALE=1
     NEW_DPI=96
-    MODE_NAME="Desktop / External Monitor Mode (DPI 96, Onboard hidden)"
+    NEW_XRES=96
+    NEW_ICON=48
+    MODE_NAME="Desktop / External Monitor Mode (1x, DPI 96, Onboard hidden)"
     pkill -x onboard 2>/dev/null || true
 else
-    NEW_DPI=144
-    MODE_NAME="Tablet Touch Mode (DPI 144 + Onboard keyboard)"
+    NEW_SCALE=2
+    NEW_DPI=104
+    NEW_XRES=192
+    NEW_ICON=52
+    MODE_NAME="Tablet Touch Mode (2x HiDPI + Onboard keyboard)"
     (onboard >/dev/null 2>&1 &) || true
 fi
-printf 'Xft.dpi: %s\n' "$NEW_DPI" > "$HOME/.Xresources"
+printf 'Xft.dpi: %s\n' "$NEW_XRES" > "$HOME/.Xresources"
 xrdb -merge "$HOME/.Xresources" 2>/dev/null || true
+xfconf-query -c xsettings -p /Gdk/WindowScalingFactor -s "$NEW_SCALE" --create -t int 2>/dev/null || true
 xfconf-query -c xsettings -p /Xft/DPI -s "$NEW_DPI" --create -t int 2>/dev/null || true
+xfconf-query -c xfce4-desktop -p /desktop-icons/icon-size -s "$NEW_ICON" --create -t uint 2>/dev/null || true
 echo "Switched to: $MODE_NAME"
 EOF
 run_in_debian "chmod +x /usr/local/bin/toggle-display-mode"
@@ -1041,7 +1065,7 @@ sed -i '/# --- Debian & Audio Aliases (BEGIN) ---/,/# --- Debian & Audio Aliases
 cat << EOF >> "$TERMUX_BASHRC"
 
 # --- Debian & Audio Aliases (BEGIN) ---
-export PROOT_NO_SECCOMP=1
+unset PROOT_NO_SECCOMP
 alias debian='proot-distro login --user $NEW_USER --shared-tmp debian'
 alias debian-root='proot-distro login --shared-tmp debian'
 alias start-audio='pulseaudio --kill 2>/dev/null || true; pulseaudio --start --load="module-aaudio-sink" --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" --exit-idle-time=-1 2>/dev/null || pulseaudio --start --load="module-sles-sink" --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" --exit-idle-time=-1'
@@ -1108,7 +1132,7 @@ fi
 
 export DISPLAY=:0
 export PULSE_SERVER=127.0.0.1
-export PROOT_NO_SECCOMP=1
+unset PROOT_NO_SECCOMP
 
 # Clean up any lingering server processes cleanly (uses pkill from procps)
 pkill -9 -f "com.termux.x11" 2>/dev/null || true
@@ -1184,22 +1208,22 @@ if [ "$DISABLE_COMP" = "1" ]; then
     COMP_BOOL="false"
 fi
 
-# Bind /sdcard explicitly if accessible (also auto-bound in proot-distro 5+)
+# Bind /sdcard explicitly on legacy proot-distro v4 (auto-bound in proot-distro 5+)
 SDCARD_BIND=""
-if [ -d /sdcard ] && [ -r /sdcard ]; then
+if [ ! -d "$PREFIX/var/lib/proot-distro/containers/debian" ] && [ -d /sdcard ] && [ -r /sdcard ]; then
     SDCARD_BIND="--bind /sdcard:/sdcard"
 fi
 
-# Launch Debian desktop session with /sdcard bound for Android Magic Folders
+# Launch Debian desktop session
 proot-distro login --user "$TARGET_USER" --shared-tmp $SDCARD_BIND debian -- /bin/bash -c "
     export DISPLAY=:0
     export PULSE_SERVER=127.0.0.1
     $DEB_GPU
     $TOUCH_ENV
     if [ '$DE_MODE' = '1' ]; then
-        exec dbus-launch --exit-with-session bash -c '(sleep 3 && xfconf-query -c xfwm4 -p /general/use_compositing -s $COMP_BOOL 2>/dev/null || true) & exec $START_CMD'
+        exec dbus-run-session -- bash -c '(sleep 3 && xfconf-query -c xfwm4 -p /general/vblank_mode -s "off" --create -t string 2>/dev/null; xfconf-query -c xfwm4 -p /general/use_compositing -s false --create -t bool 2>/dev/null || true) & exec $START_CMD'
     else
-        exec dbus-launch --exit-with-session $START_CMD
+        exec dbus-run-session -- $START_CMD
     fi
 "
 EOF

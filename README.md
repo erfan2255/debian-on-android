@@ -113,9 +113,12 @@
 <hr>
 
 <h3>► Screenshots</h3>
-<p>Here is a preview of the Debian 13 XFCE desktop environment you will be installing.</p>
+<p>Live hardware-accelerated Debian 13 XFCE desktop verified on <strong>Xiaomi Pad 7</strong> (Snapdragon 7+ Gen 3 — native <strong>Freedreno FD735 OpenGL 4.6</strong>, <strong>Turnip Vulkan 1.4</strong>, and <strong>Zink</strong> active):</p>
 
 <div align="center">
+    <img src="Images/GPU_Hardware_Acceleration.png" alt="Live Adreno GPU Acceleration (Freedreno OpenGL 4.6 + Turnip Vulkan 1.4 + Zink)" width="780"/>
+    <p><em>Live <code>gpu-test</code>, <code>glxgears</code> (267 FPS Freedreno GL 4.6), <code>vkcube</code> (Turnip Vulkan 1.4), and <code>Turnip + Zink</code> (172 FPS) on Android!</em></p>
+    <br/>
     <img src="Images/IMG_20250823_181327.png" alt="Debian info" width="400"/>
     <img src="Images/IMG_20250823_181349.png" alt="Libre Office" width="400"/>
 </div>

@@ -96,7 +96,7 @@ EOF
     # Detect icon
     ICON_PATH="/opt/antigravity/resources/app/resources/linux/code.png"
     if [ ! -f "$ICON_PATH" ]; then
-        FOUND_ICON=$(find /opt/antigravity -maxdepth 5 -type f \( -name "antigravity.png" -o -name "code.png" -o -name "*.png" \) | head -n 1 || true)
+        FOUND_ICON=$(find /opt/antigravity -maxdepth 5 -type f \( -name "antigravity.png" -o -name "code.png" -o -name "icon.ico" -o -name "*.png" \) | head -n 1 || true)
         if [ -n "$FOUND_ICON" ]; then
             ICON_PATH="$FOUND_ICON"
         else

@@ -121,9 +121,12 @@
 <hr>
 
 <h3>► تصاویر</h3>
-<p>پیش‌نمایشی از محیط دسکتاپ Debian 13 XFCE:</p>
+<p>تصویر واقعی از اجرای زنده دسکتاپ دبیان 13 XFCE با شتاب‌دهنده سخت‌افزاری روی <strong>Xiaomi Pad 7</strong> (اسنپدراگون +7 نسل 3 — فعال بودن بومی <strong>Freedreno FD735 OpenGL 4.6</strong>، <strong>Turnip Vulkan 1.4</strong> و <strong>Zink</strong>):</p>
 
 <div align="center">
+    <img src="Images/GPU_Hardware_Acceleration.png" alt="شتاب‌دهنده سخت‌افزاری بومی Adreno روی اندروید" width="780"/>
+    <p><em>تست زنده <code>gpu-test</code>، <code>glxgears</code> (۲۶۷ فریم با Freedreno GL 4.6)، <code>vkcube</code> (Turnip Vulkan 1.4) و <code>Turnip + Zink</code> (۱۷۲ فریم) روی اندروید!</em></p>
+    <br/>
     <img src="Images/IMG_20250823_181327.png" alt="Debian info" width="400"/>
     <img src="Images/IMG_20250823_181349.png" alt="Libre Office" width="400"/>
 </div>
