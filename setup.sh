@@ -318,7 +318,7 @@ MIREOF
 fi
 
 # Build ONE combined package list to minimize slow PRoot dpkg trigger passes
-CORE_APPS="sudo nano adduser tzdata ca-certificates curl wget dbus-x11 apt-transport-https gpg jq mesa-utils vulkan-tools alsa-utils cabextract x11-xserver-utils zenity file xdg-utils fonts-noto-core fonts-dejavu fonts-liberation fontconfig pulseaudio pavucontrol mousepad arc-theme at-spi2-core"
+CORE_APPS="sudo nano adduser tzdata ca-certificates curl wget dbus-x11 apt-transport-https gpg jq mesa-utils vulkan-tools alsa-utils cabextract x11-xserver-utils xclip zenity file xdg-utils fonts-noto-core fonts-dejavu fonts-liberation fontconfig pulseaudio pavucontrol mousepad arc-theme at-spi2-core"
 if [ "$DE_CHOICE" == "1" ]; then
     CORE_APPS="$CORE_APPS xfce4 xfce4-terminal xfce4-whiskermenu-plugin xfce4-taskmanager elementary-xfce-icon-theme"
     START_CMD="xfce4-session"
@@ -472,7 +472,7 @@ Version=1.0
 Type=Application
 Name=Software Center
 Comment=Install Linux applications visually
-Exec=sh -c 'CHOICES=$(zenity --list --checklist --title="Software Center" --text="Select apps to install:" --print-column=3 --column="Install" --column="App Name" --column="Package" FALSE "LibreOffice Suite" "libreoffice libreoffice-gtk3" FALSE "VLC Media Player" "vlc" FALSE "GIMP (Image Editor)" "gimp" FALSE "Kdenlive (Video Editor)" "kdenlive" FALSE "Telegram Desktop" "telegram-desktop" FALSE "Blender (3D Modeling)" "blender" FALSE "OBS Studio" "obs-studio" FALSE "Inkscape (Vector)" "inkscape" FALSE "Transmission (Torrent)" "transmission" FALSE "Geany (Text Editor)" "geany" FALSE "Audacity (Audio)" "audacity" --separator=" "); if [ -n "$CHOICES" ]; then PASS=$(zenity --password --title="Authentication Required" --text="Enter your sudo password to install software:"); if [ -n "$PASS" ]; then if printf "%s\n" "$PASS" | sudo -S -v 2>/dev/null; then RC_FILE=$(mktemp); (echo "# Updating package list..."; sudo apt-get update && echo "# Installing selected apps..." && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y $CHOICES; echo $? > "$RC_FILE") | zenity --progress --title="Installing Software" --text="Please wait..." --pulsate --auto-close; RC=$(cat "$RC_FILE" 2>/dev/null || echo 1); rm -f "$RC_FILE"; if [ "$RC" = "0" ]; then zenity --info --text="Installation Complete!"; else zenity --error --text="Installation failed (code $RC). Check internet or run apt in terminal."; fi; else zenity --error --text="Incorrect sudo password."; fi; fi; fi'
+Exec=sh -c 'CHOICES=$(zenity --list --checklist --title="Software Center" --text="Select apps to install:" --print-column=3 --column="Install" --column="App Name" --column="Package" FALSE "LibreOffice Suite" "libreoffice libreoffice-gtk3" FALSE "Syncthing (PC-Tablet Live Sync)" "syncthing" FALSE "GitHub CLI (gh)" "gh" FALSE "VLC Media Player" "vlc" FALSE "GIMP (Image Editor)" "gimp" FALSE "Kdenlive (Video Editor)" "kdenlive" FALSE "Telegram Desktop" "telegram-desktop" FALSE "Blender (3D Modeling)" "blender" FALSE "OBS Studio" "obs-studio" FALSE "Inkscape (Vector)" "inkscape" FALSE "Transmission (Torrent)" "transmission" FALSE "Geany (Text Editor)" "geany" FALSE "Audacity (Audio)" "audacity" --separator=" "); if [ -n "$CHOICES" ]; then PASS=$(zenity --password --title="Authentication Required" --text="Enter your sudo password to install software:"); if [ -n "$PASS" ]; then if printf "%s\n" "$PASS" | sudo -S -v 2>/dev/null; then RC_FILE=$(mktemp); (echo "# Updating package list..."; sudo apt-get update && echo "# Installing selected apps..." && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y $CHOICES; echo $? > "$RC_FILE") | zenity --progress --title="Installing Software" --text="Please wait..." --pulsate --auto-close; RC=$(cat "$RC_FILE" 2>/dev/null || echo 1); rm -f "$RC_FILE"; if [ "$RC" = "0" ]; then zenity --info --text="Installation Complete!"; else zenity --error --text="Installation failed (code $RC). Check internet or run apt in terminal."; fi; else zenity --error --text="Incorrect sudo password."; fi; fi; fi'
 Icon=system-software-install
 Terminal=false
 Categories=Utility;
@@ -502,19 +502,23 @@ if [[ "$IDE_CHOICES" =~ "1" ]]; then
     proot-distro login debian --shared-tmp -- /bin/bash -s "$AG_TARGET_ARCH" "$AG_FALLBACK_URL" << 'AGEOF'
 TARGET_ARCH="$1"
 FALLBACK_URL="$2"
-DOWNLOAD_URL=$(curl -fsSL --max-time 15 -A "Mozilla/5.0" "https://antigravity.google/download" 2>/dev/null | grep -oE "https://storage\.googleapis\.com/antigravity-public/antigravity-hub/[^\"' <>]+/${TARGET_ARCH}/Antigravity\.tar\.gz" | head -n 1 || true)
-if [ -z "$DOWNLOAD_URL" ]; then
-    echo "Using fallback Antigravity URL (v2.39.0)..."
-    DOWNLOAD_URL="$FALLBACK_URL"
-fi
-echo "Downloading Antigravity from: $DOWNLOAD_URL"
-if curl -fL --progress-bar --max-time 300 "$DOWNLOAD_URL" -o /tmp/Antigravity.tar.gz; then
-    rm -rf /opt/antigravity/*
-    tar -xzf /tmp/Antigravity.tar.gz -C /opt/antigravity --strip-components=1
-    rm -f /tmp/Antigravity.tar.gz
+if [ -x /opt/antigravity/antigravity ] || [ -x /opt/antigravity/Antigravity ]; then
+    echo "Antigravity is already installed in /opt/antigravity (run 'update-antigravity' anytime to upgrade)."
 else
-    rm -f /tmp/Antigravity.tar.gz
-    echo "Warning: Could not download Antigravity (network or region restriction). Connect a VPN and run 'update-antigravity' inside Debian later."
+    DOWNLOAD_URL=$(curl -fsSL --max-time 15 -A "Mozilla/5.0" "https://antigravity.google/download" 2>/dev/null | grep -oE "https://storage\.googleapis\.com/antigravity-public/antigravity-hub/[^\"' <>]+/${TARGET_ARCH}/Antigravity\.tar\.gz" | head -n 1 || true)
+    if [ -z "$DOWNLOAD_URL" ]; then
+        echo "Using fallback Antigravity URL (v2.39.0)..."
+        DOWNLOAD_URL="$FALLBACK_URL"
+    fi
+    echo "Downloading Antigravity from: $DOWNLOAD_URL"
+    if curl -fL --progress-bar --max-time 300 "$DOWNLOAD_URL" -o /tmp/Antigravity.tar.gz; then
+        rm -rf /opt/antigravity/*
+        tar -xzf /tmp/Antigravity.tar.gz -C /opt/antigravity --strip-components=1
+        rm -f /tmp/Antigravity.tar.gz
+    else
+        rm -f /tmp/Antigravity.tar.gz
+        echo "Warning: Could not download Antigravity (network or region restriction). Connect a VPN and run 'update-antigravity' inside Debian later."
+    fi
 fi
 AGEOF
 
@@ -531,7 +535,7 @@ else
 fi
 
 if [ -n "$BIN_PATH" ]; then
-    exec "$BIN_PATH" --no-sandbox --force-color-profile=srgb --enable-font-antialiasing "$@"
+    exec "$BIN_PATH" --no-sandbox --password-store=basic --force-color-profile=srgb --enable-font-antialiasing "$@"
 else
     echo "Error: Antigravity binary not found in /opt/antigravity"
     exit 1
@@ -805,6 +809,138 @@ fi
 EOF
 run_in_debian "chmod +x /usr/local/bin/gpu-test"
 
+echo "--> Installing Smart User Backup & Ultimate Control Center GUI..."
+cat << 'EOF' | run_in_debian "cat > /usr/local/bin/backup-home"
+#!/bin/bash
+set -e
+STAMP=$(date +%Y%m%d-%H%M%S)
+USER_NAME=$(whoami)
+if [ -d /sdcard/Download ] && [ -w /sdcard/Download ]; then
+    OUT_DIR="/sdcard/Download/Debian_Backups"
+else
+    OUT_DIR="$HOME/Debian_Backups"
+fi
+mkdir -p "$OUT_DIR"
+OUT_FILE="$OUT_DIR/home-${USER_NAME}-${STAMP}.tar.gz"
+echo "Creating quick user backup (projects, Antigravity login/chats, configs)..."
+tar --exclude='.cache' --exclude='.local/share/Trash' --exclude='Debian_Backups' -czf "$OUT_FILE" -C "$HOME" .
+SIZE=$(du -h "$OUT_FILE" | awk '{print $1}')
+echo "SUCCESS: Backup saved to $OUT_FILE ($SIZE)"
+EOF
+run_in_debian "chmod +x /usr/local/bin/backup-home"
+
+cat << 'EOF' | run_in_debian "cat > /usr/local/bin/restore-home"
+#!/bin/bash
+set -e
+FILE="$1"
+if [ -z "$FILE" ]; then
+    FILE=$(ls -1t /sdcard/Download/Debian_Backups/home-*.tar.gz "$HOME/Debian_Backups"/home-*.tar.gz 2>/dev/null | head -n 1 || true)
+fi
+if [ -z "$FILE" ] || [ ! -f "$FILE" ]; then
+    echo "Error: No home backup archive found. Pass a .tar.gz path or run 'backup-home' first."
+    exit 1
+fi
+echo "Restoring user home backup from: $FILE"
+tar -xzf "$FILE" -C "$HOME"
+echo "SUCCESS: User files, Antigravity settings, and chats restored!"
+EOF
+run_in_debian "chmod +x /usr/local/bin/restore-home"
+
+cat << 'EOF' | run_in_debian "cat > /usr/local/bin/toggle-display-mode"
+#!/bin/bash
+CUR_DPI=$(xfconf-query -c xsettings -p /Xft/DPI 2>/dev/null || grep -oE '[0-9]+' "$HOME/.Xresources" 2>/dev/null | head -n 1 || echo "96")
+if [ "${CUR_DPI:-96}" -ge 120 ] 2>/dev/null; then
+    NEW_DPI=96
+    MODE_NAME="Desktop / External Monitor Mode (DPI 96, Onboard hidden)"
+    pkill -x onboard 2>/dev/null || true
+else
+    NEW_DPI=144
+    MODE_NAME="Tablet Touch Mode (DPI 144 + Onboard keyboard)"
+    (onboard >/dev/null 2>&1 &) || true
+fi
+printf 'Xft.dpi: %s\n' "$NEW_DPI" > "$HOME/.Xresources"
+xrdb -merge "$HOME/.Xresources" 2>/dev/null || true
+xfconf-query -c xsettings -p /Xft/DPI -s "$NEW_DPI" --create -t int 2>/dev/null || true
+echo "Switched to: $MODE_NAME"
+EOF
+run_in_debian "chmod +x /usr/local/bin/toggle-display-mode"
+
+cat << 'EOF' | run_in_debian "cat > /usr/local/bin/ultimate-control"
+#!/bin/bash
+ACTION=$(zenity --list --title="Ultimate OS Control Center" --text="Select an action:" --width=480 --height=380 \
+    --column="ID" --column="Action" --hide-column=1 \
+    "gpu" "Check GPU Acceleration (gpu-test)" \
+    "dpi" "Toggle Tablet (DPI 144) / Desktop (DPI 96) Mode" \
+    "ag" "Update Google Antigravity 2.0 & CLI" \
+    "drv" "Update Native Adreno GPU Drivers" \
+    "bkp" "Quick Backup Home, Projects & Antigravity" \
+    "sync" "Sync PC Antigravity Chats (/sdcard/Download)" \
+    "clean" "Clean System Caches (Free Storage)" 2>/dev/null || true)
+
+case "$ACTION" in
+    gpu)
+        OUT=$(gpu-test | sed 's/\x1b\[[0-9;]*m//g')
+        zenity --info --title="GPU Diagnostics" --width=460 --text="$OUT"
+        ;;
+    dpi)
+        MSG=$(toggle-display-mode)
+        zenity --info --title="Display Mode Switched" --text="$MSG"
+        ;;
+    ag)
+        if [ -x /usr/local/bin/update-antigravity ]; then
+            x-terminal-emulator -e bash -c "update-antigravity; echo; read -r -p 'Press Enter to close...'" 2>/dev/null || update-antigravity
+        else
+            zenity --info --text="Antigravity is not installed yet."
+        fi
+        ;;
+    drv)
+        if [ -x /usr/local/bin/update-gpu-drivers ]; then
+            x-terminal-emulator -e bash -c "update-gpu-drivers; echo; read -r -p 'Press Enter to close...'" 2>/dev/null || update-gpu-drivers
+        else
+            zenity --info --text="Adreno KGSL updater is only installed for Snapdragon/Adreno mode."
+        fi
+        ;;
+    bkp)
+        OUT=$(backup-home 2>&1)
+        zenity --info --title="Quick Home Backup" --width=460 --text="$OUT"
+        ;;
+    sync)
+        if [ -x /usr/local/bin/sync-antigravity ]; then
+            OUT=$(sync-antigravity 2>&1)
+            zenity --info --title="Antigravity Sync" --width=460 --text="$OUT"
+        else
+            zenity --info --text="sync-antigravity is not installed."
+        fi
+        ;;
+    clean)
+        PASS=$(zenity --password --title="Clean System Cache" --text="Enter sudo password to free apt cache:" 2>/dev/null || true)
+        if [ -n "$PASS" ]; then
+            if printf "%s\n" "$PASS" | sudo -S -v 2>/dev/null; then
+                sudo apt-get autoremove -y >/dev/null 2>&1 || true
+                sudo apt-get clean
+                zenity --info --text="System caches cleaned successfully!"
+            else
+                zenity --error --text="Incorrect sudo password."
+            fi
+        fi
+        ;;
+esac
+EOF
+run_in_debian "chmod +x /usr/local/bin/ultimate-control"
+
+cat << 'EOF' | run_as_user "cat > ~/Desktop/Control_Center.desktop"
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Control Center
+Comment=GPU Test, Display Scaling, Backups & Updates
+Exec=/usr/local/bin/ultimate-control
+Icon=preferences-system
+Terminal=false
+Categories=System;Settings;
+EOF
+run_as_user "chmod +x ~/Desktop/Control_Center.desktop"
+
 # Clean apt cache to keep Android storage light
 echo "--> Cleaning up package caches to save storage..."
 run_in_debian "apt-get autoremove -y >/dev/null 2>&1 || true; apt-get clean"
@@ -816,6 +952,89 @@ TERMUX_BASHRC="$HOME/.bashrc"
 
 run_as_user "grep -q 'PULSE_SERVER=127.0.0.1' \"$USER_BASHRC\" 2>/dev/null || printf '\nexport PULSE_SERVER=127.0.0.1\nexport PATH=\"\$PATH:\$HOME/.local/bin\"\n' >> \"$USER_BASHRC\""
 
+# Create Smart Termux Backup & Restore Manager
+cat << 'EOF' > "$HOME/backup-manager"
+#!/bin/bash
+set -e
+TARGET_USER="NEW_USER_PLACEHOLDER"
+if [ -d /sdcard/Download ] && [ -w /sdcard/Download ]; then
+    BKP_DIR="/sdcard/Download/Debian_Backups"
+else
+    BKP_DIR="$HOME/Debian_Backups"
+fi
+mkdir -p "$BKP_DIR"
+STAMP=$(date +%Y%m%d-%H%M%S)
+
+echo -e "\n\033[1;36m=== Ultimate OS Backup & Restore Manager ===\033[0m"
+echo "Backup folder: $BKP_DIR"
+echo "1) Quick User Backup   (Projects, Antigravity login/chats, configs - fast & small)"
+echo "2) Full OS Snapshot    (Complete Debian container backup via proot-distro)"
+echo "3) Restore User Backup (Restore latest or chosen home-*.tar.gz)"
+echo "4) Restore Full OS     (Restore a full debian-full-*.tar.gz snapshot)"
+echo "5) List Saved Backups"
+echo "0) Exit"
+read -r -p "Choose [1]: " choice
+choice=${choice:-1}
+
+case "$choice" in
+    1)
+        proot-distro login --user "$TARGET_USER" --shared-tmp debian -- /usr/local/bin/backup-home
+        ;;
+    2)
+        OUT="$BKP_DIR/debian-full-${STAMP}.tar.gz"
+        echo "Creating full Debian container snapshot: $OUT"
+        proot-distro backup --output "$OUT" debian
+        echo "SUCCESS: Full OS backup saved ($(du -h "$OUT" | awk '{print $1}'))"
+        ;;
+    3)
+        mapfile -t FILES < <(ls -1t "$BKP_DIR"/home-*.tar.gz 2>/dev/null || true)
+        if [ ${#FILES[@]} -eq 0 ]; then
+            echo "No home backups found in $BKP_DIR."
+            exit 1
+        fi
+        echo "Available user backups:"
+        for i in "${!FILES[@]}"; do echo "  $((i+1))) ${FILES[$i]} ($(du -h "${FILES[$i]}" | awk '{print $1}'))"; done
+        read -r -p "Select backup number [1]: " num
+        num=${num:-1}
+        SEL="${FILES[$((num-1))]}"
+        [ -f "$SEL" ] || { echo "Invalid selection."; exit 1; }
+        proot-distro login --user "$TARGET_USER" --shared-tmp debian -- /usr/local/bin/restore-home "$SEL"
+        ;;
+    4)
+        mapfile -t FILES < <(ls -1t "$BKP_DIR"/debian-full-*.tar.gz /sdcard/Download/debian-backup.tar.gz 2>/dev/null || true)
+        if [ ${#FILES[@]} -eq 0 ]; then
+            echo "No full OS snapshots found in $BKP_DIR."
+            exit 1
+        fi
+        echo "Available full OS snapshots:"
+        for i in "${!FILES[@]}"; do echo "  $((i+1))) ${FILES[$i]} ($(du -h "${FILES[$i]}" | awk '{print $1}'))"; done
+        read -r -p "Select snapshot number [1]: " num
+        num=${num:-1}
+        SEL="${FILES[$((num-1))]}"
+        [ -f "$SEL" ] || { echo "Invalid selection."; exit 1; }
+        read -r -p "WARNING: This replaces your Debian container with '$SEL'. Continue? (y/N): " yn
+        if [[ "$yn" =~ ^[Yy]$ ]]; then
+            proot-distro restore "$SEL"
+            echo "SUCCESS: Full Debian container restored!"
+        else
+            echo "Restore cancelled."
+        fi
+        ;;
+    5)
+        ls -lh "$BKP_DIR" 2>/dev/null || echo "No backups yet."
+        ;;
+    0)
+        exit 0
+        ;;
+    *)
+        echo "Invalid option."
+        exit 1
+        ;;
+esac
+EOF
+sed -i "s|NEW_USER_PLACEHOLDER|$NEW_USER|g" "$HOME/backup-manager"
+chmod +x "$HOME/backup-manager"
+
 # Replace or append our managed Termux aliases block idempotently
 touch "$TERMUX_BASHRC"
 sed -i '/# --- Debian & Audio Aliases (BEGIN) ---/,/# --- Debian & Audio Aliases (END) ---/d' "$TERMUX_BASHRC"
@@ -826,6 +1045,7 @@ export PROOT_NO_SECCOMP=1
 alias debian='proot-distro login --user $NEW_USER --shared-tmp debian'
 alias debian-root='proot-distro login --shared-tmp debian'
 alias start-audio='pulseaudio --kill 2>/dev/null || true; pulseaudio --start --load="module-aaudio-sink" --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" --exit-idle-time=-1 2>/dev/null || pulseaudio --start --load="module-sles-sink" --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" --exit-idle-time=-1'
+alias backup-manager='~/backup-manager'
 alias backup-debian='proot-distro backup --output /sdcard/Download/debian-backup.tar.gz debian'
 alias restore-debian='if [ -f /sdcard/Download/debian-backup.tar.gz ]; then proot-distro restore /sdcard/Download/debian-backup.tar.gz; else echo "Error: /sdcard/Download/debian-backup.tar.gz not found! Aborting safely."; fi'
 EOF
@@ -862,25 +1082,29 @@ TOUCH_MODE="TOUCH_CHOICE_PLACEHOLDER"
 TARGET_USER="NEW_USER_PLACEHOLDER"
 START_CMD="START_CMD_PLACEHOLDER"
 
-echo -e "\n\033[1;33m>>> Select Power & GPU Profile\033[0m"
-if [ "$HW_MODE" = "1" ]; then
-    echo "1) Power Saver  (Software Rendering, Low CPU & Battery)"
-    echo "2) Balanced     (Native Adreno GPU: Freedreno/Turnip KGSL, Tear-Free)"
-    echo "3) Performance  (Max Adreno GPU + Present-Wait Off + Box64 Dynarec)"
-    echo "4) VirGL Mode   (Compatibility Fallback via virgl_test_server_android)"
-    DEFAULT_PMODE=2
-elif [ "$HW_MODE" = "2" ]; then
-    echo "1) Power Saver  (Software Rendering, Low CPU & Battery)"
-    echo "2) Balanced     (VirGL Hardware GPU Acceleration)"
-    echo "3) Performance  (VirGL GPU + Box64 Dynarec Max)"
-    DEFAULT_PMODE=2
+if [ -n "$1" ]; then
+    pmode="$1"
 else
-    echo "1) Power Saver  (Software Rendering, Low CPU & Battery)"
-    echo "2) Balanced     (Software Rendering)"
-    DEFAULT_PMODE=1
+    echo -e "\n\033[1;33m>>> Select Power & GPU Profile\033[0m"
+    if [ "$HW_MODE" = "1" ]; then
+        echo "1) Power Saver  (Software Rendering, Low CPU & Battery)"
+        echo "2) Balanced     (Native Adreno GPU: Freedreno/Turnip KGSL, Tear-Free)"
+        echo "3) Performance  (Max Adreno GPU + Present-Wait Off + Box64 Dynarec)"
+        echo "4) VirGL Mode   (Compatibility Fallback via virgl_test_server_android)"
+        DEFAULT_PMODE=2
+    elif [ "$HW_MODE" = "2" ]; then
+        echo "1) Power Saver  (Software Rendering, Low CPU & Battery)"
+        echo "2) Balanced     (VirGL Hardware GPU Acceleration)"
+        echo "3) Performance  (VirGL GPU + Box64 Dynarec Max)"
+        DEFAULT_PMODE=2
+    else
+        echo "1) Power Saver  (Software Rendering, Low CPU & Battery)"
+        echo "2) Balanced     (Software Rendering)"
+        DEFAULT_PMODE=1
+    fi
+    read -r -p "Choose [$DEFAULT_PMODE]: " pmode
+    pmode=${pmode:-$DEFAULT_PMODE}
 fi
-read -r -p "Choose [$DEFAULT_PMODE]: " pmode
-pmode=${pmode:-$DEFAULT_PMODE}
 
 export DISPLAY=:0
 export PULSE_SERVER=127.0.0.1
@@ -898,9 +1122,10 @@ if ! pgrep -x pulseaudio >/dev/null 2>&1; then
         || pulseaudio --start --load="module-sles-sink" --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" --exit-idle-time=-1 2>/dev/null || true
 fi
 
-# Start Termux-X11 display server
+# Start Termux-X11 display server and bring Termux-X11 app to foreground if installed
 termux-x11 :0 -ac &
 sleep 2
+am start --user 0 -n com.termux.x11/com.termux.x11.MainActivity >/dev/null 2>&1 || true
 
 DEB_GPU=""
 DISABLE_COMP=0
@@ -985,6 +1210,25 @@ EOF
     sed -i "s|START_CMD_PLACEHOLDER|$START_CMD|g" "$HOME/os-power"
     chmod +x "$HOME/os-power"
     echo "alias start-x11='~/os-power'" >> "$TERMUX_BASHRC"
+
+    # 1-Tap Android Home Screen Shortcuts (for Termux:Widget app)
+    mkdir -p "$HOME/.shortcuts"
+    cat << 'EOF' > "$HOME/.shortcuts/Launch_Debian_GPU"
+#!/bin/bash
+exec "$HOME/os-power" 2
+EOF
+    cat << 'EOF' > "$HOME/.shortcuts/Stop_Debian_X11"
+#!/bin/bash
+pkill -9 -f "com.termux.x11" 2>/dev/null || true
+pkill -9 -f "termux-x11" 2>/dev/null || true
+pkill -9 -f "virgl_test_server" 2>/dev/null || true
+echo "Debian X11 session stopped."
+EOF
+    cat << 'EOF' > "$HOME/.shortcuts/Backup_Debian"
+#!/bin/bash
+exec "$HOME/backup-manager"
+EOF
+    chmod +x "$HOME/.shortcuts/Launch_Debian_GPU" "$HOME/.shortcuts/Stop_Debian_X11" "$HOME/.shortcuts/Backup_Debian"
 fi
 
 echo "# --- Debian & Audio Aliases (END) ---" >> "$TERMUX_BASHRC"
@@ -1020,5 +1264,5 @@ fi
 echo -e "- Open 'Software Center' on your Desktop to install apps with one click."
 echo ""
 echo -e "${C_GREEN}=================================================${C_RESET}"
-echo -e "${C_CYAN}         Created by CoreLand & Erfan2255         ${C_RESET}"
+echo -e "${C_CYAN}             github.com/Erfan2255               ${C_RESET}"
 echo -e "${C_GREEN}=================================================${C_RESET}"

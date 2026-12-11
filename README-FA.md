@@ -28,9 +28,12 @@
     <li><strong>🚀 نصب گرافیکی VIP:</strong> نصب‌کننده TUI تمام‌صفحه با <code>dialog</code>، مدیریت ایمن دکمه Cancel و قابلیت اجرای مجدد بدون خطا.</li>
     <li><strong>⚡ شتاب‌دهنده سخت‌افزاری بومی Adreno (Freedreno + Turnip KGSL):</strong> نصب خودکار درایورهای پچ‌شده Mesa Freedreno و Turnip برای پردازنده‌های Adreno 6xx/7xx/8xx (از جمله <strong>Xiaomi Pad 7 با Adreno 732</strong>) با پشتیبانی بومی OpenGL و Vulkan بدون سربار VirGL، همراه با پشتیبانی VirGL برای GPUهای Mali و دستور کمکی <code>gpu-zink</code>.</li>
     <li><strong>🪶 سبک و پایدار:</strong> نصب پکیج‌های دسکتاپ با <code>--no-install-recommends</code> (XFCE4 / LXQt / i3wm)، قفل کردن درایورهای گرافیکی در برابر بازنویسی ناخواسته توسط <code>apt upgrade</code> و پاک‌سازی خودکار کش پکیج‌ها.</li>
-    <li><strong>🤖 گوگل آنتی‌گرویتی ۲.۰ و مرکز هوش مصنوعی:</strong> تشخیص خودکار و نصب جدیدترین نسخه بومی Google Antigravity 2.0 و CLI رسمی (<code>agy</code>)، به همراه <code>update-antigravity</code>، <code>sync-antigravity</code>، Cursor IDE، VS Code، Reasonix و Aider.</li>
+    <li><strong>🤖 گوگل آنتی‌گرویتی ۲.۰ و مرکز هوش مصنوعی:</strong> تشخیص خودکار و نصب جدیدترین نسخه بومی Google Antigravity 2.0 (با ماندگاری لاگین گوگل از طریق <code>--password-store=basic</code>) و CLI رسمی (<code>agy</code>)، به همراه <code>update-antigravity</code>، <code>sync-antigravity</code>، Cursor IDE، VS Code، Reasonix و Aider.</li>
+    <li><strong>🎛️ مرکز کنترل دسکتاپ و ویجت ۱-ضربه‌ای:</strong> آیکون Control Center روی دسکتاپ برای تست GPU، سوییچ بین حالت تبلت (DPI 144) و دسکتاپ/مانیتور (DPI 96)، آپدیت آنتی‌گرویتی/درایور GPU و پاک‌سازی کش — به‌علاوه شورتکات‌های آماده <code>~/.shortcuts</code> برای اجرای مستقیم با <strong>Termux:Widget</strong>.</li>
+    <li><strong>💾 مدیریت هوشمند بکاپ و بازیابی:</strong> دستور <code>backup-manager</code> در Termux (یا <code>backup-home</code> داخل دبیان) برای بکاپ سریع و تاریخ‌دار از پروژه‌ها و تنظیمات آنتی‌گرویتی یا اسنپ‌شات کامل سیستم.</li>
+    <li><strong>🔊 صدای خودکار و کلیپ‌بورد:</strong> دستور <code>start-x11</code> به‌صورت خودکار صدای PulseAudio (موتور بومی AAudio 48kHz اندروید) را فعال می‌کند و <code>xclip</code> برای کپی-پیست روان بین اندروید و لینوکس نصب است.</li>
     <li><strong>🎮 شبیه‌سازی اختیاری ویندوز:</strong> یکپارچه‌سازی خالص ۶۴-بیتی Box64 و Wine (سازگار با ARMv8 و ARMv9 بدون نیاز به armhf) همراه با ابزارهای گرافیکی ۱-کلیکی برای DirectX (DXVK/VKD3D/D8VK)، کتابخانه‌های Visual C++، آماده‌سازی MS Office و اجرای فایل‌های <code>.exe</code> با دابل‌کلیک.</li>
-    <li><strong>🛒 مرکز نرم‌افزار دبیان:</strong> نصب برنامه‌های محبوب لینوکس (LibreOffice، VLC، تلگرام، GIMP، Kdenlive، OBS Studio، Blender، Inkscape، Audacity، Geany، Transmission) از طریق رابط گرافیکی تیک‌زدنی.</li>
+    <li><strong>🛒 مرکز نرم‌افزار دبیان:</strong> نصب برنامه‌های محبوب لینوکس (LibreOffice، Syncthing برای همگام‌سازی زنده PC و تبلت، GitHub CLI <code>gh</code>، VLC، تلگرام، GIMP، Kdenlive، OBS Studio، Blender، Inkscape، Audacity، Geany، Transmission) از طریق رابط گرافیکی تیک‌زدنی.</li>
     <li><strong>🔋 سیستم مدیریت مصرف انرژی و GPU:</strong> جابجایی بین حالت‌های 🟢 ذخیره انرژی (نرم‌افزاری)، 🟡 متعادل (شتاب‌دهنده بومی Adreno KGSL بدون پارگی تصویر / VirGL)، 🔴 عملکرد حداکثری (حداکثر توان GPU + Box64 Dynarec) و حالت جایگزین VirGL.</li>
     <li><strong>📱 دسکتاپ جادویی:</strong> اتصال خودکار <code>/sdcard</code> به نشست دسکتاپ و دسترسی مستقیم به پوشه‌های <code>Downloads</code>، <code>DCIM</code> و <code>Documents</code> اندروید روی دسکتاپ لینوکس.</li>
     <li><strong>👆 بهینه‌سازی‌های لمسی تبلت:</strong> حالت اختصاصی تبلت با مقیاس‌پذیری High DPI (144) و کیبورد مجازی <code>onboard</code> در محیط‌های XFCE4، LXQt و i3wm.</li>
@@ -73,7 +76,7 @@
     <li><strong>آپدیت درایورهای GPU اسنپدراگون:</strong> هر زمان خواستید داخل دبیان دستور <code>update-gpu-drivers</code> را اجرا کنید.</li>
     <li><strong>اجرای برنامه با Zink روی Turnip:</strong> اگر برنامه OpenGL خاصی با Zink بهتر اجرا می‌شود، دستور <code>gpu-zink &lt;app&gt;</code> را اجرا کنید.</li>
     <li><strong>صدا:</strong> قبل از اجرای دسکتاپ، در Termux دستور <code>start-audio</code> را وارد کنید.</li>
-    <li><strong>بکاپ‌گیری و بازیابی ایمن:</strong> با <code>backup-debian</code> در Termux بکاپ بگیرید و با <code>restore-debian</code> به‌صورت ایمن بازیابی کنید.</li>
+    <li><strong>بکاپ‌گیری و بازیابی هوشمند:</strong> دستور <code>backup-manager</code> در Termux (یا <code>backup-home</code> داخل دبیان) برای بکاپ سریع و تاریخ‌دار از پروژه‌ها و تنظیمات یا اسنپ‌شات کامل سیستم.</li>
     <li><strong>نصب مستقل ابزارهای هوش مصنوعی:</strong> نصب Google Antigravity 2.0 (آخرین نسخه خودکار) و Reasonix Desktop روی هر دبیان/اوبونتو:
         <div dir="ltr">
         <pre><code>bash -c "$(curl -fsSL https://raw.githubusercontent.com/erfan2255/debian-on-android/main/install-ai-ides.sh)"</code></pre>
@@ -135,7 +138,7 @@
 
 <hr>
 <div align="center">
-    <p><strong>توسط Erfan2255 و CoreLand</strong></p>
+    <p><strong><a href="https://github.com/erfan2255">github.com/Erfan2255</a></strong></p>
 </div>
 
 </div>

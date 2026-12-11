@@ -85,7 +85,7 @@ else
 fi
 
 if [ -n "$BIN_PATH" ]; then
-    exec "$BIN_PATH" --no-sandbox --force-color-profile=srgb --enable-font-antialiasing "$@"
+    exec "$BIN_PATH" --no-sandbox --password-store=basic --force-color-profile=srgb --enable-font-antialiasing "$@"
 else
     echo "Error: Antigravity binary not found in /opt/antigravity"
     exit 1

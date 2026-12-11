@@ -26,9 +26,12 @@
     <li><strong>🚀 VIP Graphical Setup:</strong> Full-screen curses-based TUI installer (<code>dialog</code>) with safe cancel/default handling and idempotent re-run support.</li>
     <li><strong>⚡ Native Adreno GPU Acceleration (Freedreno + Turnip KGSL):</strong> Automatically installs container-patched Mesa Freedreno &amp; Turnip drivers (Adreno 6xx / 7xx / 8xx — including <strong>Xiaomi Pad 7 Adreno 732</strong>) for native OpenGL, OpenGL ES, and Vulkan with zero VirGL socket overhead, plus <code>virglrenderer-android</code> for Mali GPUs and a <code>gpu-zink</code> helper.</li>
     <li><strong>🪶 Lightweight &amp; Stable:</strong> Uses lean <code>--no-install-recommends</code> desktop packages (XFCE4 / LXQt / i3wm), holds custom GPU packages against accidental <code>apt upgrade</code> overwrites, and cleans package caches automatically.</li>
-    <li><strong>🤖 Google Antigravity 2.0 &amp; AI Hub:</strong> Auto-detects and installs the latest native Google Antigravity 2.0 release + official Antigravity CLI (<code>agy</code>), <code>update-antigravity</code>, <code>sync-antigravity</code>, Cursor IDE, VS Code, Reasonix, and Aider.</li>
+    <li><strong>🤖 Google Antigravity 2.0 &amp; AI Hub:</strong> Auto-detects and installs the latest native Google Antigravity 2.0 release (with persistent Google login via <code>--password-store=basic</code>) + official Antigravity CLI (<code>agy</code>), <code>update-antigravity</code>, <code>sync-antigravity</code>, Cursor IDE, VS Code, Reasonix, and Aider.</li>
+    <li><strong>🎛️ Desktop Control Center &amp; 1-Tap Widgets:</strong> Visual Desktop Control Center for GPU diagnostics, toggling Tablet (DPI 144) ↔ Desktop/Monitor (DPI 96) modes, updating Antigravity/GPU drivers, and cleaning caches — plus ready-made <code>~/.shortcuts</code> for 1-tap launch via <strong>Termux:Widget</strong>.</li>
+    <li><strong>💾 Smart Backup &amp; Restore Manager:</strong> Run <code>backup-manager</code> in Termux (or <code>backup-home</code> inside Debian) for fast dated user/Antigravity backups or full OS snapshots with safe restore confirmation.</li>
+    <li><strong>🔊 Automatic Audio &amp; Clipboard:</strong> <code>start-x11</code> auto-starts PulseAudio (native Android AAudio 48kHz with OpenSL ES fallback) and includes <code>xclip</code> for smooth Android ↔ Linux copy-paste.</li>
     <li><strong>🎮 Optional Windows Emulation:</strong> Pure ARM64/ARMv9-ready Box64 + Wine (WoW64) + Winetricks integration with 1-click GUI helpers for DirectX (DXVK/VKD3D/D8VK), Visual C++ libraries, MS Office, and double-click <code>.exe</code> execution.</li>
-    <li><strong>🛒 Debian Software Center:</strong> Install popular Linux apps (LibreOffice, VLC, Telegram, GIMP, Kdenlive, OBS Studio, Blender, Inkscape, Audacity, Geany, Transmission) with a visual checkbox GUI.</li>
+    <li><strong>🛒 Debian Software Center:</strong> Install popular Linux apps (LibreOffice, Syncthing for live PC–Tablet sync, GitHub CLI <code>gh</code>, VLC, Telegram, GIMP, Kdenlive, OBS Studio, Blender, Inkscape, Audacity, Geany, Transmission) with a visual checkbox GUI.</li>
     <li><strong>🔋 OS-Power Management System:</strong> Switch cleanly between 🟢 Power Saver (Software), 🟡 Balanced (Native Adreno KGSL Tear-Free / VirGL), 🔴 Performance (Max GPU + Box64 Dynarec), and VirGL Compatibility fallback.</li>
     <li><strong>📱 The Magic Desktop:</strong> Automatically binds <code>/sdcard</code> into your desktop session and links Android <code>Downloads</code>, <code>DCIM</code>, and <code>Documents</code> right onto your Linux desktop.</li>
     <li><strong>👆 Tablet Touch Optimizations:</strong> Dedicated Tablet Mode enabling High DPI (144) scaling and the <code>onboard</code> virtual keyboard across XFCE4, LXQt, and i3wm.</li>
@@ -67,7 +70,7 @@
     <li><strong>Update Adreno GPU Drivers:</strong> Run <code>update-gpu-drivers</code> inside Debian anytime to pull the latest Mesa KGSL build.</li>
     <li><strong>Run an App with Zink-over-Turnip:</strong> Run <code>gpu-zink &lt;app&gt;</code> inside Debian if an OpenGL app prefers Zink.</li>
     <li><strong>Audio:</strong> Run <code>start-audio</code> in Termux before launching your desktop.</li>
-    <li><strong>Backups:</strong> Run <code>backup-debian</code> in Termux to snapshot your rootfs to Android Downloads, and <code>restore-debian</code> to restore safely.</li>
+    <li><strong>Backups:</strong> Run <code>backup-manager</code> in Termux (or <code>backup-home</code> inside Debian) for dated quick user/project backups or full OS snapshots.</li>
     <li><strong>Standalone AI IDEs:</strong> Install Google Antigravity 2.0 (Auto-Latest) &amp; Reasonix Desktop on any Debian/Ubuntu system:
         <pre><code>bash -c "$(curl -fsSL https://raw.githubusercontent.com/erfan2255/debian-on-android/main/install-ai-ides.sh)"</code></pre>
     </li>
@@ -127,5 +130,5 @@
 
 <hr>
 <div align="center">
-    <p><strong>by Erfan2255 &amp; CoreLand</strong></p>
+    <p><strong><a href="https://github.com/erfan2255">github.com/Erfan2255</a></strong></p>
 </div>
