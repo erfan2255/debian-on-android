@@ -816,7 +816,7 @@ cat << EOF >> "$TERMUX_BASHRC"
 export PROOT_NO_SECCOMP=1
 alias debian='proot-distro login --user $NEW_USER --shared-tmp debian'
 alias debian-root='proot-distro login --shared-tmp debian'
-alias start-audio='pulseaudio --kill 2>/dev/null || true; pulseaudio --start --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" --exit-idle-time=-1'
+alias start-audio='pulseaudio --kill 2>/dev/null || true; pulseaudio --start --load="module-aaudio-sink" --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" --exit-idle-time=-1 2>/dev/null || pulseaudio --start --load="module-sles-sink" --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" --exit-idle-time=-1'
 alias backup-debian='proot-distro backup --output /sdcard/Download/debian-backup.tar.gz debian'
 alias restore-debian='if [ -f /sdcard/Download/debian-backup.tar.gz ]; then proot-distro restore /sdcard/Download/debian-backup.tar.gz; else echo "Error: /sdcard/Download/debian-backup.tar.gz not found! Aborting safely."; fi'
 EOF
@@ -883,9 +883,10 @@ pkill -9 -f "termux-x11" 2>/dev/null || true
 pkill -9 -f "virgl_test_server" 2>/dev/null || true
 sleep 1
 
-# Auto-start PulseAudio TCP bridge for seamless sound inside Debian
+# Auto-start PulseAudio TCP bridge (AAudio for Android 14+, fallback to OpenSL ES)
 if ! pgrep -x pulseaudio >/dev/null 2>&1; then
-    pulseaudio --start --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" --exit-idle-time=-1 2>/dev/null || true
+    pulseaudio --start --load="module-aaudio-sink" --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" --exit-idle-time=-1 2>/dev/null \
+        || pulseaudio --start --load="module-sles-sink" --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" --exit-idle-time=-1 2>/dev/null || true
 fi
 
 # Start Termux-X11 display server
