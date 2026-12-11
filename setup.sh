@@ -215,7 +215,6 @@ else
     proot-distro install -n debian public.ecr.aws/docker/library/debian:trixie \
         || proot-distro install -n debian debian:trixie \
         || proot-distro install debian \
-        || proot-distro install -n debian docker.arvancloud.ir/debian:trixie \
         || {
             echo "Falling back to LinuxContainers official Debian Trixie rootfs..."
             LATEST_DIR=$(curl -fsSL "https://images.linuxcontainers.org/images/debian/trixie/${LXC_ARCH}/default/" | grep -oE 'href="[0-9]{8}_[0-9]{2}:[0-9]{2}/"' | tail -n 1 | cut -d'"' -f2)
@@ -235,19 +234,28 @@ run_as_user() {
 echo "--> Optimizing package manager & auto-selecting fastest Debian mirror..."
 run_in_debian "mkdir -p /etc/dpkg/dpkg.cfg.d /etc/apt/apt.conf.d && printf 'force-unsafe-io\n' > /etc/dpkg/dpkg.cfg.d/02apt-speedup && printf 'Acquire::Languages \"none\";\nAcquire::http::Pipeline-Depth \"0\";\nAcquire::http::Timeout \"15\";\nAcquire::ForceIPv4 \"true\";\nAcquire::Retries \"3\";\n' > /etc/apt/apt.conf.d/99speedup"
 
-# Parallel 4-second mirror benchmark so installs finish in minutes worldwide & in Iran
+# Auto-detect Android timezone early (also keeps regional mirrors strictly scoped to local users)
+ANDROID_TZ=$(getprop persist.sys.timezone 2>/dev/null || echo "UTC")
+if [ -z "$ANDROID_TZ" ]; then ANDROID_TZ="UTC"; fi
+
+# Parallel 4-second official mirror benchmark
 MIRROR_TMP=$(mktemp -d "${TMPDIR:-/tmp}/mirror-test.XXXXXX")
 DEB_ARCH="arm64"
 if [ "$HOST_ARCH" == "x86_64" ]; then DEB_ARCH="amd64"; fi
 CANDIDATE_MIRRORS=(
     "http://deb.debian.org/debian"
-    "http://mirror.arvancloud.ir/debian"
-    "http://mirror.mobinhost.com/debian"
-    "http://mirror.aminidc.com/debian"
-    "http://ftp.nl.debian.org/debian"
+    "http://ftp.us.debian.org/debian"
     "http://ftp.de.debian.org/debian"
-    "http://mirrors.aliyun.com/debian"
+    "http://ftp.nl.debian.org/debian"
+    "http://ftp.jp.debian.org/debian"
 )
+if [ "$ANDROID_TZ" == "Asia/Tehran" ]; then
+    CANDIDATE_MIRRORS+=(
+        "http://mirror.arvancloud.ir/debian"
+        "http://mirror.mobinhost.com/debian"
+        "http://mirror.aminidc.com/debian"
+    )
+fi
 idx=0
 for m in "${CANDIDATE_MIRRORS[@]}"; do
     (
@@ -271,7 +279,11 @@ if [ -n "$BEST_MIRROR" ]; then
     echo -e "Fastest Debian mirror: ${C_GREEN}${BEST_MIRROR}${C_RESET} (~${BEST_SPEED_KB} KB/s)"
     SEC_CANDIDATE="${BEST_MIRROR%/debian}/debian-security"
     SEC_MIRROR="http://deb.debian.org/debian-security"
-    for sm in "$SEC_CANDIDATE" "http://mirror.arvancloud.ir/debian-security" "http://ftp.nl.debian.org/debian-security" "http://ftp.de.debian.org/debian-security" "http://deb.debian.org/debian-security"; do
+    SEC_LIST=("$SEC_CANDIDATE" "http://deb.debian.org/debian-security" "http://ftp.nl.debian.org/debian-security" "http://ftp.de.debian.org/debian-security")
+    if [ "$ANDROID_TZ" == "Asia/Tehran" ]; then
+        SEC_LIST=("$SEC_CANDIDATE" "http://mirror.arvancloud.ir/debian-security" "http://ftp.nl.debian.org/debian-security" "http://ftp.de.debian.org/debian-security" "http://deb.debian.org/debian-security")
+    fi
+    for sm in "${SEC_LIST[@]}"; do
         scode=$(curl -4 -s -o /dev/null --max-time 3 -w "%{http_code}" "$sm/dists/trixie-security/InRelease" 2>/dev/null || echo "000")
         if [ "$scode" = "200" ]; then
             SEC_MIRROR="$sm"
@@ -336,9 +348,6 @@ echo "--> Updating package index & installing Desktop + Core Apps in a single fa
 run_in_debian "export DEBIAN_FRONTEND=noninteractive && apt-get update && { apt-get install -y --no-install-recommends $CORE_APPS || apt-get install -y $CORE_APPS; }"
 run_in_debian "export DEBIAN_FRONTEND=noninteractive && apt-get install -y --no-install-recommends fonts-vazirmatn fonts-noto-color-emoji > /dev/null 2>&1 || true"
 
-# Auto-detect Android timezone with safe fallback
-ANDROID_TZ=$(getprop persist.sys.timezone 2>/dev/null || echo "UTC")
-if [ -z "$ANDROID_TZ" ]; then ANDROID_TZ="UTC"; fi
 echo "--> Setting timezone ($ANDROID_TZ)..."
 run_in_debian "if [ -f \"/usr/share/zoneinfo/$ANDROID_TZ\" ]; then ln -fs \"/usr/share/zoneinfo/$ANDROID_TZ\" /etc/localtime; else ln -fs /usr/share/zoneinfo/UTC /etc/localtime; fi && dpkg-reconfigure --frontend noninteractive tzdata"
 
